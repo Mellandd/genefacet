@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Inputs and derived artefacts (downloaded or from the archive); only data/resources is versioned.
+data/external/
+data/processed/
+
+# Outputs
+results/
+logs/
+paper/generated/
+paper/figures/*
+!paper/figures/architecture.tex
+!paper/figures/architecture.pdf

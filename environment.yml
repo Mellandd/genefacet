@@ -1,0 +1,35 @@
+# Software environment used to produce the paper's results (Linux, CUDA 12.8 wheels).
+#   micromamba env create -f environment.yml    # or: conda env create -f environment.yml
+#   micromamba activate genefacet
+# PyTorch and the PyG extensions come from their own wheel indexes (see the pip section);
+# for another CUDA version or CPU-only use, pick the matching wheels.
+name: genefacet
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=2.5.4
+  - pandas=3.0.6
+  - scipy=1.18.1
+  - scikit-learn=1.9.1
+  - matplotlib=3.11.2
+  - networkx=3.7
+  - gensim=4.4.0
+  - requests
+  # Only needed to rebuild the cell-type expression weights from Tabula Sapiens.
+  - anndata
+  - h5py
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - --find-links https://data.pyg.org/whl/torch-2.8.0+cu128.html
+      - torch==2.8.0+cu128
+      - torch_geometric==2.8.1
+      - pyg_lib==0.6.0+pt28cu128
+      - torch_cluster==1.6.3+pt28cu128
+      - torch_scatter==2.1.2+pt28cu128
+      - torch_sparse==0.6.18+pt28cu128
+      - obonet==1.3.0
+      - go3==2.0.0
+      - sentence-transformers==6.1.0
+      - transformers==5.20.2

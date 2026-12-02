@@ -1,0 +1,288 @@
+% Figure 1 (GeneFacet architecture and workflow). Standalone TikZ source.
+% Compile: tectonic -X compile architecture.tex   (or pdflatex architecture.tex)
+% Drawn at final print size (0.98 \textwidth = 13.4 cm); type is 5.1-7.8 pt.
+% Panel B shows the real IC-ORA+cell type context for five Parkinson-panel seeds
+% (primary checkpoint); the embedding views and the ranking in panel C are schematic.
+\documentclass[tikz,border=1.5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\usepackage{amsmath,amssymb}
+\usepackage{sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{calc,arrows.meta,shapes.geometric}
+
+% Palette shared with the result figures (scripts/paper_figures.py).
+\definecolor{ink}{HTML}{1E2A35}
+\definecolor{muted}{HTML}{526575}
+\definecolor{faint}{HTML}{9AA3AC}
+\definecolor{panelbg}{HTML}{F3F6F8}
+\definecolor{gene}{HTML}{1F5FAD}
+\definecolor{go}{HTML}{8064A2}
+\definecolor{tissue}{HTML}{007F73}
+\definecolor{cell}{HTML}{B87816}
+\definecolor{backbone}{HTML}{59636E}
+\definecolor{head}{HTML}{007F73}
+
+\newcommand{\fsTitle}{\fontsize{7.8}{9}\selectfont\bfseries}
+\newcommand{\fsBody}{\fontsize{6.2}{7.2}\selectfont}
+\newcommand{\fsSmall}{\fontsize{5.6}{6.5}\selectfont}
+\newcommand{\fsTiny}{\fontsize{5.1}{5.9}\selectfont}
+\newcommand{\sep}{\,\textperiodcentered\,}
+
+\tikzset{
+  panel/.style={rounded corners=5pt, fill=panelbg, draw=none},
+  card/.style={rounded corners=2.2pt, draw=#1, line width=0.55pt, fill=white, align=center,
+               inner sep=1.8pt, text=ink, font=\fsBody},
+  tint/.style={rounded corners=2.2pt, draw=#1, line width=0.55pt, fill=#1!9, align=center,
+               inner sep=1.8pt, text=ink, font=\fsBody},
+  arr/.style={-{Stealth[length=3.4pt,width=2.9pt]}, line width=0.6pt, draw=#1},
+  arr/.default=muted,
+  genenode/.style={circle, fill=gene, draw=white, line width=0.4pt, minimum size=5.6pt, inner sep=0pt},
+  gonode/.style={rectangle, rounded corners=0.6pt, fill=go, draw=white, line width=0.4pt,
+                 minimum size=5.4pt, inner sep=0pt},
+  tisnode/.style={diamond, fill=tissue, draw=white, line width=0.4pt, minimum size=7.4pt, inner sep=0pt},
+  cellnode/.style={regular polygon, regular polygon sides=3, fill=cell, draw=white, line width=0.4pt,
+                   minimum size=8pt, inner sep=0pt},
+  annot/.style={line width=0.45pt, draw=go!65},
+  ontol/.style={line width=0.45pt, draw=go!65, dash pattern=on 1.3pt off 0.9pt},
+  expr/.style={line width=0.4pt, draw=tissue!45},
+  cexpr/.style={line width=0.45pt, draw=cell!70},
+  clrel/.style={line width=0.45pt, draw=cell!70, dash pattern=on 1.3pt off 0.9pt},
+  chip/.style={rounded corners=2.6pt, draw=#1, line width=0.45pt, fill=#1!8, inner xsep=2.2pt,
+               inner ysep=1.4pt, font=\fsTiny, text=ink},
+  badge/.style={rounded corners=5pt, fill=#1, text=white, font=\fsSmall\bfseries,
+                inner xsep=4pt, inner ysep=1.7pt},
+  layer/.style={rounded corners=1.6pt, draw=#1, line width=0.5pt, fill=#1!10, minimum width=2.42cm,
+                minimum height=0.40cm, font=\fsSmall, text=ink, align=center, inner sep=1pt},
+  lab/.style={font=\fsTiny, text=muted},
+}
+
+% Snowflake marking frozen parameters.
+\newcommand{\snowflake}[2]{%
+  \begin{scope}[shift={(#1)}, scale=#2, line width=0.5pt, draw=gene!75!ink, line cap=round]
+    \foreach \a in {0,60,120} {\draw (\a:-1) -- (\a:1);
+      \foreach \s in {1,-1} {\draw (\a:\s*0.55) -- ++(\a+\s*40:0.35); \draw (\a:\s*0.55) -- ++(\a-\s*40:0.35);}}
+  \end{scope}}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, font=\fsBody, text=ink, execute at begin picture={\sansmath}]
+
+% =====================================================================
+% Panel A: graph encoding (phase 1)
+% =====================================================================
+\fill[panel] (0,0) rectangle (13.4,-4.05);
+\node[anchor=north west, font=\fsTitle] at (0.12,-0.10) {A\quad Graph encoding};
+\node[badge=backbone, anchor=north east] at (13.28,-0.12) {Phase 1\sep backbone trained once};
+
+% --- A1: heterogeneous graph (edges first, nodes on top) -------------
+\begin{scope}[shift={(0.22,-0.30)}]
+  \foreach \n/\x/\y in {o1/0.95/-0.42, o2/2.00/-0.34, o3/3.05/-0.42,
+                        o4/0.45/-0.98, o5/1.40/-0.98, o6/2.45/-0.98, o7/3.45/-0.98,
+                        g1/0.35/-1.72, g2/1.00/-1.72, g3/1.65/-1.72, g4/2.30/-1.72, g5/2.95/-1.72, g6/3.60/-1.72,
+                        t1/0.40/-2.55, t2/1.30/-2.55, c1/2.25/-2.57, c2/2.95/-2.57, c3/3.65/-2.57}
+    \coordinate (\n) at (\x,\y);
+  % expression to tissues: almost every gene, almost every tissue
+  \foreach \g in {g1,g2,g3,g4,g5,g6} {\draw[expr] (\g) -- (t1); \draw[expr] (\g) -- (t2);}
+  % expression to cell types: sparse; Cell Ontology relations
+  \foreach \g/\c in {g2/c1,g3/c1,g4/c1,g4/c2,g5/c2,g6/c3} \draw[cexpr] (\g) -- (\c);
+  \draw[clrel] (c1) -- (c2); \draw[clrel] (c2) -- (c3);
+  % GO annotations and GO relations
+  \foreach \g/\o in {g1/o4,g2/o4,g2/o5,g3/o5,g3/o6,g4/o6,g4/o7,g5/o7,g6/o7} \draw[annot] (\g) -- (\o);
+  \foreach \c/\p in {o4/o1,o5/o1,o5/o2,o6/o2,o6/o3,o7/o3} \draw[ontol] (\c) -- (\p);
+  % nodes
+  \foreach \n in {o1,o2,o3,o4,o5,o6,o7} \node[gonode] at (\n) {};
+  \foreach \n in {g1,g2,g3,g4,g5,g6} \node[genenode] at (\n) {};
+  \foreach \n in {t1,t2} \node[tisnode] at (\n) {};
+  \foreach \n in {c1,c2,c3} \node[cellnode] at (\n) {};
+\end{scope}
+% legend with node counts
+\begin{scope}[shift={(0.30,-3.24)}, font=\fsSmall]
+  \node[genenode] at (0.06,0) {};      \node[anchor=west] at (0.16,0) {16,922 genes};
+  \node[gonode]   at (1.98,0) {};      \node[anchor=west] at (2.08,0) {40,635 GO terms};
+  \node[tisnode]  at (0.06,-0.29) {};  \node[anchor=west] at (0.16,-0.29) {45 tissues};
+  \node[cellnode] at (1.98,-0.30) {};  \node[anchor=west] at (2.08,-0.29) {3,324 cell types};
+  \node[anchor=west, lab] at (-0.04,-0.58) {3.0\,M edges: annotation, ontology, expression};
+\end{scope}
+
+\draw[arr] (4.02,-1.92) -- (4.33,-1.92);
+
+% --- A2: backbone -----------------------------------------------------
+\node[tint=gene, minimum width=2.04cm, minimum height=0.58cm] (inG) at (5.40,-0.86)
+  {\textbf{Gene attributes}\\{\fsSmall 15 features}};
+\node[tint=faint, minimum width=2.04cm, minimum height=0.58cm] (inT) at (7.58,-0.86)
+  {\textbf{Node text}\\{\fsSmall PubMedBERT, 768-d}};
+\node[card=backbone, minimum width=4.22cm, minimum height=0.34cm, font=\fsSmall] (proj) at (6.49,-1.56)
+  {Type-specific input layers $\rightarrow\ d = 256$};
+\draw[arr] (inG.south) -- (inG.south |- proj.north);
+\draw[arr] (inT.south) -- (inT.south |- proj.north);
+
+\node[card=backbone, minimum width=4.22cm, minimum height=1.12cm] (mp) at (6.49,-2.56) {};
+\node[anchor=north, font=\fsBody\bfseries] at ($(mp.north)+(0,-0.03)$) {Message passing};
+\node[anchor=north east, font=\fsSmall\bfseries, text=backbone] at ($(mp.north east)+(-0.06,-0.04)$) {$\times 2$ layers};
+\node[tint=go, minimum width=2.0cm, minimum height=0.56cm, font=\fsSmall] (sage) at (5.42,-2.72)
+  {\textbf{SAGE}\\annotation, ontology};
+\node[tint=tissue, minimum width=2.0cm, minimum height=0.56cm, font=\fsSmall] (tconv) at (7.56,-2.72)
+  {\textbf{TransformerConv}\\expression, edge attr.};
+\draw[arr] (proj.south) -- (mp.north);
+\node[lab] at (6.49,-3.29) {per-relation convolutions, summed, residual};
+\node[card=faint, minimum width=4.22cm, minimum height=0.32cm, font=\fsSmall, text=muted] (loss1) at (6.49,-3.68)
+  {Objective: edge InfoNCE, $T = 0.07$};
+
+
+% --- A3: cached global embeddings -----------------------------------
+\def\mx{9.42} \def\mw{3.02}
+\node[anchor=north, font=\fsBody\bfseries] at (\mx+\mw/2,-0.48) {Cached global embeddings};
+\node[anchor=north, font=\fsSmall, text=muted] at (\mx+\mw/2,-0.76)
+  {$\mathbf{z}^{\mathrm{global}}_v \in \mathbb{R}^{256}$ for all 60,926 nodes};
+\foreach \y/\h/\c/\lab/\n in {-1.16/0.50/gene/genes/16{,}922, -1.72/0.64/go/GO terms/40{,}635,
+                              -2.42/0.22/tissue/tissues/45, -2.70/0.30/cell/cell types/3{,}324} {
+  \fill[\c!12, draw=\c!80, line width=0.5pt] (\mx,\y) rectangle ++(\mw,-\h);
+  \foreach \k in {1,...,15} \draw[\c!22, line width=0.25pt] (\mx+\k*\mw/16,\y) -- ++(0,-\h);
+  \node[anchor=west, font=\fsTiny\bfseries, text=\c!70!ink, inner sep=1.5pt] at (\mx+0.04,\y-\h/2) {\lab};
+  \node[anchor=east, font=\fsTiny, text=\c!70!ink, inner sep=1.5pt] at (\mx+\mw-0.04,\y-\h/2) {\n};
+}
+\draw[muted, line width=0.4pt, |-|] (\mx,-3.12) -- (\mx+\mw,-3.12);
+\node[lab, anchor=north] at (\mx+\mw/2,-3.15) {256 dimensions};
+\snowflake{9.98,-3.66}{0.105}
+\node[anchor=west, font=\fsSmall, text=gene!75!ink] at (10.12,-3.66) {frozen, shared by all queries};
+\draw[arr] (mp.east) -- (\mx,-2.56) node[midway, above, lab] {encode};
+
+% Bus: drawn at the end, above the panel backgrounds.
+% =====================================================================
+% Panel B: query builder
+% =====================================================================
+\fill[panel] (0,-4.62) rectangle (4.20,-11.05);
+\node[anchor=north west, font=\fsTitle] at (0.12,-4.72) {B\quad Query builder};
+\node[anchor=north west, lab] at (0.14,-5.04) {context derived from the seed genes alone};
+
+\node[anchor=west, font=\fsSmall\bfseries] at (0.16,-5.48) {Seed genes $S$};
+\foreach \i/\g in {0/PINK1,1/PRKN,2/PARK7,3/LRRK2,4/SNCA} {
+  \node[genenode, minimum size=6.4pt] at (0.50+\i*0.80,-5.80) {};
+  \node[font=\fsTiny, anchor=north] at (0.50+\i*0.80,-5.88) {\textit{\g}};
+}
+\node[card=go, minimum width=3.92cm, minimum height=0.86cm, anchor=north] (ora) at (2.10,-6.44)
+  {\textbf{GO over-representation}\\
+   {\fsSmall hypergeometric test, BH $q \le 0.05$}\\
+   {\fsSmall terms with $\le$\,2,000 genes}\\
+   {\fsSmall rank by fold $\times$ IC; keep 15}};
+\draw[muted, line width=0.5pt] (0.40,-6.24) -- (3.80,-6.24);
+\draw[arr] (2.10,-6.24) -- (ora.north);
+\node[card=cell, minimum width=3.92cm, minimum height=0.56cm, anchor=north] (cte) at (2.10,-7.72)
+  {\textbf{Cell-type enrichment}\\{\fsSmall expression ratio $\ge 1.2$; keep 5}};
+\draw[arr] (ora.south) -- (cte.north);
+
+\node[card=ink, minimum width=3.92cm, minimum height=1.86cm, anchor=north] (ctx) at (2.10,-8.58) {};
+\draw[arr] (cte.south) -- (ctx.north);
+\node[anchor=north west, font=\fsBody\bfseries] at ($(ctx.north west)+(0.07,-0.05)$) {Context $C$};
+\node[anchor=north east, lab] at ($(ctx.north east)+(-0.07,-0.08)$) {15 GO terms + 5 cell types};
+\node[chip=go, anchor=north west] (k1) at ($(ctx.north west)+(0.09,-0.42)$) {Lewy body};
+\node[chip=go, anchor=west] at ($(k1.east)+(0.05,0)$) {cellular response to dopamine};
+\node[chip=go, anchor=north west] (k3) at ($(k1.south west)+(0,-0.07)$) {regulation of dopamine secretion};
+\node[chip=go, anchor=north west] (k4) at ($(k3.south west)+(0,-0.07)$) {positive regulation of type 2 mitophagy};
+\node[chip=go, anchor=north west] (k6) at ($(k4.south west)+(0,-0.07)$) {+ 11 further GO terms};
+\node[chip=cell, anchor=west] at ($(k6.east)+(0.05,0)$) {5 cell types};
+\node[anchor=south west, lab] at (0.12,-10.98) {Real output for five Parkinson-panel seeds};
+
+% =====================================================================
+% Panel C: context-conditioned head and retrieval
+% =====================================================================
+\fill[panel] (4.40,-4.62) rectangle (13.4,-11.05);
+\node[anchor=north west, font=\fsTitle] at (4.52,-4.72) {C\quad Context-conditioned head and retrieval};
+
+% inputs
+\node[tint=gene, minimum width=1.84cm, minimum height=0.98cm] (H) at (5.76,-6.10)
+  {\textbf{Gene vectors $H$}\\{\fsSmall all 16,922 genes}\\{\fsSmall queries $Q = HW_Q$}};
+\node[tint=go, minimum width=1.84cm, minimum height=0.98cm] (Z) at (5.76,-8.40)
+  {\textbf{Context vectors $Z_C$}\\{\fsSmall the $|C|$ selected nodes}\\{\fsSmall keys $K$, values $V$}};
+\draw[arr] (ctx.east |- 0,-8.62) -- (Z.west |- 0,-8.62);
+
+% cross-attention block
+\node[draw=head, line width=0.6pt, rounded corners=3pt, fill=white, minimum width=2.60cm, minimum height=3.02cm]
+  (blk) at (8.32,-7.06) {};
+\node[anchor=north, font=\fsSmall\bfseries, text=head] at ($(blk.north)+(0,-0.04)$) {Cross-attention block $\times 2$};
+\node[layer=head] (l1) at (8.32,-6.10) {Multi-head attention, 4 heads};
+\node[layer=faint] (l2) at (8.32,-6.68) {Add \& LayerNorm};
+\node[layer=faint] (l3) at (8.32,-7.26) {Feed-forward, width $4d$};
+\node[layer=faint] (l4) at (8.32,-7.84) {Add \& LayerNorm};
+\foreach \a/\b in {l1/l2,l2/l3,l3/l4} \draw[arr=faint] (\a) -- (\b);
+\node[anchor=south, lab] at ($(blk.south)+(0,0.05)$) {residuals\sep dropout 0.1};
+\draw[arr] (H.east |- 0,-6.04) -- (l1.west |- 0,-6.04) node[midway, above, lab] {$Q$};
+\draw[arr] (Z.east) -- (6.86,-8.40) -- (6.86,-6.17) -- (l1.west |- 0,-6.17);
+\node[lab, anchor=east] at (6.84,-7.26) {$K, V$};
+
+% attention pattern
+\begin{scope}[shift={(7.02,-8.86)}]
+  \foreach \r/\vals in {0/{62,8,14,6,10},1/{8,58,18,6,10},2/{10,12,64,6,8},3/{38,32,8,12,10},4/{6,8,10,66,10},5/{12,10,8,10,60}} {
+    \foreach \v [count=\c from 0] in \vals
+      \fill[head!\v!white, draw=white, line width=0.3pt] (\c*0.21,-\r*0.14) rectangle ++(0.21,-0.14);
+  }
+  \node[lab, anchor=south west, inner sep=0.5pt] at (-0.02,0.02) {attention weights};
+  \node[lab, anchor=south, rotate=90, inner sep=0.5pt] at (-0.04,-0.42) {genes};
+  \node[lab, anchor=north, inner sep=0.5pt] at (0.525,-0.86) {context nodes};
+  \node[lab, anchor=west] at (1.16,-0.20) {$\operatorname{softmax}\bigl(QK^{\top}\!/\sqrt{d_k}\bigr)V$};
+  \node[lab, anchor=west] at (1.16,-0.48) {$d = 256$, $d_k = 64$};
+\end{scope}
+
+% contextual output
+\node[tint=gene, fill=gene!20, text width=1.48cm, minimum height=0.98cm] (Zc) at (10.56,-7.06)
+  {\textbf{$\mathbf{z}^{(C)}_g$}\\{\fsSmall contextual vectors}\\{\fsSmall of all genes}};
+\draw[arr] (blk.east) -- (Zc.west);
+
+% facet views (schematic): the same genes in the global space and under C
+\begin{scope}[shift={(9.88,-5.20)}]
+  \def\s{0.60}
+  \foreach \x/\lab in {0/global, 0.70/facet for $C$} {
+    \draw[faint, line width=0.4pt, rounded corners=1pt, fill=white] (\x,0) rectangle ++(\s,-\s);
+    \node[lab, anchor=north, inner sep=1pt] at (\x+\s/2,-\s-0.01) {\lab};
+  }
+  \foreach \p in {(0.08,-0.10),(0.24,-0.46),(0.41,-0.15),(0.52,-0.52),(0.13,-0.33),(0.34,-0.31),(0.49,-0.36),(0.21,-0.18),(0.06,-0.53),(0.45,-0.07)}
+    \fill[faint] \p circle (0.019);
+  \foreach \p in {(0.15,-0.49),(0.51,-0.22),(0.30,-0.09)} \fill[gene] \p circle (0.027);
+  \foreach \p in {(0.09,-0.22),(0.39,-0.43),(0.55,-0.12)} \node[star, star points=5, fill=ink, inner sep=0pt, minimum size=3.6pt] at \p {};
+  \begin{scope}[shift={(0.70,0)}]
+    \foreach \p in {(0.08,-0.10),(0.09,-0.52),(0.52,-0.53),(0.49,-0.07),(0.30,-0.55),(0.06,-0.32),(0.55,-0.31),(0.31,-0.06),(0.16,-0.18),(0.45,-0.45)}
+      \fill[faint] \p circle (0.019);
+    \draw[gene!45, line width=0.35pt, fill=gene!7] (0.30,-0.31) circle (0.13);
+    \foreach \p in {(0.24,-0.26),(0.36,-0.36),(0.33,-0.22)} \fill[gene] \p circle (0.027);
+    \foreach \p in {(0.28,-0.35),(0.37,-0.28),(0.26,-0.40)} \node[star, star points=5, fill=ink, inner sep=0pt, minimum size=3.6pt] at \p {};
+  \end{scope}
+  \draw[arr=faint] (0.61,-0.30) -- (0.69,-0.30);
+\end{scope}
+\draw[faint, line width=0.4pt, dash pattern=on 1.2pt off 1pt] (Zc.north) -- (10.56,-6.10);
+
+% ranking (schematic)
+\begin{scope}[shift={(11.53,-5.08)}]
+  \node[anchor=north west, font=\fsSmall\bfseries, inner sep=0pt] at (0,0) {Rank $g \notin S$};
+  \node[anchor=north west, lab, inner sep=0pt] at (0,-0.22) {by cosine to the};
+  \node[anchor=north west, lab, inner sep=0pt] at (0,-0.40) {seed centroid in $\mathbf{z}^{(C)}$};
+  \foreach \i/\w/\c in {0/1.40/gene,1/1.30/faint,2/1.22/gene,3/1.10/faint,4/1.00/faint,5/0.91/gene,6/0.82/faint,7/0.74/faint} {
+    \fill[\c, rounded corners=0.5pt] (0.17,-0.78-\i*0.19) rectangle ++(\w,-0.12);
+    \node[lab, anchor=east, inner sep=0.5pt] at (0.15,-0.84-\i*0.19) {\the\numexpr\i+1\relax};
+  }
+  \fill[gene] (0.08,-2.42) rectangle ++(0.16,-0.10); \node[lab, anchor=west] at (0.26,-2.47) {held-out member};
+  \fill[faint] (0.08,-2.62) rectangle ++(0.16,-0.10); \node[lab, anchor=west] at (0.26,-2.67) {other gene};
+\end{scope}
+\draw[arr] (Zc.east) -- (11.51,-7.06);
+
+% phases
+\node[badge=head, anchor=west, minimum width=2.62cm] (p2) at (4.55,-10.20) {Phase 2\sep head trained};
+\node[anchor=west, font=\fsSmall, text=muted] at ($(p2.east)+(0.08,0)$)
+  {sampled contexts; $\mathcal{L}_{\mathrm{context}} + 0.5\,\mathcal{L}_{\mathrm{mismatch}} + 0.3\,\mathcal{L}_{\mathrm{similarity}}$};
+\node[badge=gene, anchor=west, minimum width=2.62cm] (inf) at (4.55,-10.66) {Inference};
+\node[anchor=west, font=\fsSmall, text=muted] at ($(inf.east)+(0.08,0)$)
+  {one head serves every query, without per-query retraining};
+
+% =====================================================================
+% Bus: cached rows feed the head (channel between the panel rows)
+% =====================================================================
+\draw[go, line width=0.6pt] (\mx+\mw,-2.04) -- (12.84,-2.04) -- (12.84,-4.24) -- (4.25,-4.24) -- (4.25,-8.08);
+\draw[go, line width=0.6pt] (\mx+\mw,-2.53) -- (12.84,-2.53);
+\draw[go, line width=0.6pt] (\mx+\mw,-2.85) -- (12.84,-2.85);
+\draw[arr=go] (4.25,-8.08) -- (Z.west |- 0,-8.08);
+\node[anchor=south east, font=\fsTiny, text=go, inner sep=1pt] at (12.78,-4.23) {rows of the context nodes};
+\draw[gene, line width=0.6pt] (\mx+\mw,-1.41) -- (13.10,-1.41) -- (13.10,-4.43) -- (4.36,-4.43) -- (4.36,-5.92);
+\draw[arr=gene] (4.36,-5.92) -- (H.west |- 0,-5.92);
+\node[anchor=north east, font=\fsTiny, text=gene, inner sep=1pt] at (13.04,-4.44) {gene rows};
+
+\end{tikzpicture}
+\end{document}
