@@ -2,18 +2,19 @@
 
 Code to reproduce the experiments of
 
-> **GeneFacet: Query-conditioned gene representations for retrieval in heterogeneous biological graphs.**
-> [Authors]. *Expert Systems with Applications* (submitted).
+> **GeneFacet: Contextual gene representations in heterogeneous biological graphs.**
+> Jose L. Mellina-Andreu, Alejandro Cisterna-Garcia, Juan A. Botia.
 
 GeneFacet encodes Gene Ontology (GO) annotations, tissue expression (GTEx) and
 cell-type expression (Tabula Sapiens) for 16,922 human genes with a heterogeneous
 graph neural network. With that backbone frozen, a shared cross-attention head
 re-embeds every gene given a set of context nodes (GO terms, tissues, cell
-types). For gene-set retrieval the context is derived from the seed genes by
+types). For gene-set retrieval the context is derived automatically from the seed genes by
 enrichment analysis (*IC-ORA+cell type*), and candidates are ranked by cosine
-similarity to the contextual seed centroid.
+similarity to the contextual seed centroid. The final user has the option to use 
+its own context on every moment.
 
-This repository contains only what is needed to rebuild the graph, train the
+This repository contains what is needed to rebuild the graph, train the
 models, run every evaluation reported in the paper and regenerate its tables and
 figures.
 
@@ -183,7 +184,7 @@ print(ranking)
 
 ## Demo
 
-An interactive demonstration of global and contextual gene spaces is available at
+An interactive demonstration of global and contextual gene spaces is available on
 [Hugging Face Spaces](https://huggingface.co/spaces/Melland/contextual-gene-space).
 
 ## Citation
@@ -192,7 +193,7 @@ An interactive demonstration of global and contextual gene spaces is available a
 @article{genefacet,
   title   = {GeneFacet: Query-conditioned gene representations for retrieval in heterogeneous biological graphs},
   author  = {[Authors]},
-  journal = {Expert Systems with Applications},
+  journal = {[]},
   year    = {[year]}
 }
 ```
