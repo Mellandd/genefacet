@@ -173,14 +173,6 @@ print(ranking)
 * The gene universe is the intersection of GO-annotated, GTEx, Ensembl and gnomAD
   genes joined by symbol; the autosome-only gnomAD v4.1 constraint table excludes X-
   and Y-linked genes (Suppl. Table S16).
-* The gene universe uses the gene symbols of GTEx v10 and the expression edges use
-  GTEx v11, as in the published graph; HNRNPA1L2 and SMIM2 are therefore graph genes
-  without tissue edges (see `genefacet/graph/gene_universe.py`).
-* Known issue, kept for exact reproduction: the 15 gene input features are stored in
-  alphabetical order of gene symbol while gene nodes are indexed in GAF order, so each
-  gene node carries the gnomAD/Ensembl features of another gene (see
-  `genefacet/graph/gene_annotations.py`). The published graph and checkpoints were
-  built this way.
 
 ## Demo
 
